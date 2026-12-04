@@ -118,6 +118,20 @@ textarea{min-height:76px;resize:vertical}
 .focus .stp input{font-family:"Barlow Condensed";font-size:36px;min-height:66px}
 .focus .warmbig{font-family:"Barlow Condensed";font-weight:800;font-size:38px;line-height:1.05;margin:14px 0 4px}
 .feel{margin-top:14px}
+.phases{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.phases li{background:var(--soft);border-radius:16px;padding:12px;border:1.5px solid transparent}
+.phases li.drop{border-color:color-mix(in srgb,var(--red) 55%,transparent);background:color-mix(in srgb,var(--red) 7%,var(--soft))}
+.phases .ph{display:flex;align-items:center;gap:10px}
+.phases .pn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--cobbg);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+.phases li.drop .pn{background:var(--red)}.phases li.lp .pn{background:var(--yel);color:#121318}
+.phases b{font-size:17px}.phases small{display:block;color:var(--mute);font-size:13.5px;margin:4px 0 6px}.phases small b{font-size:inherit;color:var(--red)}
+.phases .grid{margin-top:6px!important}.phases .stp{background:var(--card)}
+.focus .phases .stp{grid-template-columns:46px minmax(0,1fr) 46px}.focus .phases .stp input{font-size:30px}.focus .phases .stp button{font-size:28px}
+.techtag{display:inline-block;background:var(--red);color:#fff;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:99px;vertical-align:2px;font-family:Inter,sans-serif}
+.info{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-weight:800;color:var(--cob);vertical-align:1px;padding:0;font-size:14px}
+.lph{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 8px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--red) 7%,var(--soft));border:1.5px solid color-mix(in srgb,var(--red) 45%,transparent)}
+.lph .lphl{width:100%;font-size:13px;font-weight:700;color:var(--red)}
+.lph>div{flex:1}.lph .stp{width:100%}
 .donebar{position:sticky;bottom:calc(var(--navh) + var(--dockh) + 10px);z-index:5;margin-top:16px}
 .donebtn{width:100%;min-height:64px;border:0;border-radius:18px;background:var(--grn);color:#fff;font-size:20px;font-weight:800;box-shadow:0 10px 24px -10px color-mix(in srgb,var(--grn) 80%,transparent);transition:transform .12s}
 .donebtn:active{transform:scale(.97)}
@@ -132,7 +146,7 @@ textarea{min-height:76px;resize:vertical}
 .set .lbl b{display:block;font-size:15.5px}.set .lbl small{color:var(--mute);font-size:13px}
 .set .lbl i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--yel);color:#121318;font-size:12px;margin-right:6px}
 .ctrl{display:flex;gap:6px;align-items:center}
-.ctrl .stp{width:136px}.ctrl .stp.r{width:116px}
+.ctrl{width:340px}.ctrl>div{flex:1 1 0;min-width:0}.ctrl>div:last-child{flex:none}.ctrl .stp{width:100%}
 .ctrl input.x{width:50px;text-align:center;padding:8px 4px;font-weight:600}
 .okb{width:48px;height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);font-weight:800;font-size:18px;color:var(--mute);flex:none;transition:background .2s,transform .2s}
 .set.done .okb{background:var(--grn);color:#fff;border-color:var(--grn);transform:scale(1.04)}
@@ -214,7 +228,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 4px;b
 .sw input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
 .sw input:checked{background:var(--grn)}.sw input:checked::after{transform:translateX(22px)}
 @media(max-width:560px){
- .set{grid-template-columns:minmax(0,1fr)}.ctrl .stp{flex:1.2;width:auto}.ctrl .stp.r{flex:1}
+ .set{grid-template-columns:minmax(0,1fr)}.ctrl{width:100%}
  .ed .srow{grid-template-columns:repeat(3,minmax(0,1fr))}.ed .srow .wide2{grid-column:1/-1}.ed .srow .xbtn{width:100%}
  .hero{grid-template-columns:minmax(0,1fr) 80px}.plates{width:80px;height:80px}
  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -284,10 +298,12 @@ const today=()=>ymd(new Date());
 const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
 const fmtD=s=>{if(!s)return'';const[y,m,d]=s.split('-');return WD[new Date(+y,+m-1,+d).getDay()]+' '+d+'.'+m+'.'};
 const isDoneSet=x=>x&&x.done!==false&&num(x.reps)!=null;
-const fmtSet=s=>isDoneSet(s)?((s.kg!==''&&s.kg!=null?s.kg+'×':'')+s.reps+(s.x?'+'+s.x:'')+(s.pr?' 🏆':'')):'';
+const fmtSet=s=>{if(!isDoneSet(s))return'';let t=(s.kg!==''&&s.kg!=null?s.kg+'×':'')+s.reps;const tc=s.tech||'';if(/Drop/.test(tc)&&s.x)t+=' → Drop '+(s.dkg?s.dkg+'×':'')+s.x;else if(/RP/.test(tc)&&s.x)t+=' + RP '+s.x;else if(s.x)t+='+'+s.x;if(s.lp)t+=' + '+s.lp+' LP';return t+(s.pr?' 🏆':'')};
 const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+pad(s%60)};
 const restTxt=s=>!s?'direkt weiter':s%60?(s>60?mmss(s)+' Min.':s+' s'):(s/60)+' Min.';
-const target=x=>x.free?'frei eintragen':`${x.lo}–${x.hi} Wdh · ${x.rir} RIR${x.tech?' · '+x.tech:''}`;
+const TECHN={'Drop':'+ Drop-Satz','RP':'+ Rest-Pause','LP':'+ Teilwdh.','Drop + LP':'+ Drop-Satz + Teilwdh.','RP + LP':'+ Rest-Pause + Teilwdh.'};
+const TECHO={'':'keine','Drop':'Drop-Satz','RP':'Rest-Pause','LP':'Teilwdh. (LP)','Drop + LP':'Drop-Satz + LP','RP + LP':'Rest-Pause + LP'};
+const target=x=>x.free?'frei eintragen':`${x.lo}–${x.hi} Wdh · ${x.rir} RIR${x.tech&&x.tech!=='x'?' · '+(TECHN[x.tech]||x.tech):''}`;
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const fmtVol=v=>v>=1000?fmtKg(Math.round(v/100)/10)+' t':Math.round(v)+' kg';
 const $=id=>document.getElementById(id);
@@ -415,8 +431,29 @@ function lastLine(o){
   return`<p class="last">Letztes Mal (${esc(fmtD(L.s.date))}): ${esc(sets)} ${chip}</p>`;
 }
 function stepper(k,i,f,val,lab,big){
-  const isKg=f==='kg';
-  return`<div><span class="stlab" id="l-${k}-${i}-${f}">${lab}</span><div class="stp${isKg?'':' r'}"><button data-act="inc" data-k="${k}" data-i="${i}" data-f="${f}" data-d="-1" aria-label="${lab} verringern">−</button><input inputmode="${isKg?'decimal':'numeric'}" aria-labelledby="l-${k}-${i}-${f}" data-k="${k}" data-i="${i}" data-f="${f}" value="${esc(val)}" placeholder="${isKg?'kg':f==='x'?'–':'0'}"><button data-act="inc" data-k="${k}" data-i="${i}" data-f="${f}" data-d="1" aria-label="${lab} erhöhen">+</button></div></div>`;
+  const isKg=f==='kg'||f==='dkg';
+  return`<div><span class="stlab" id="l-${k}-${i}-${f}">${lab}</span><div class="stp${isKg?'':' r'}"><button data-act="inc" data-k="${k}" data-i="${i}" data-f="${f}" data-d="-1" aria-label="${lab} verringern">−</button><input inputmode="${isKg?'decimal':'numeric'}" aria-labelledby="l-${k}-${i}-${f}" data-k="${k}" data-i="${i}" data-f="${f}" value="${esc(val)}" placeholder="${isKg?'kg':f==='x'||f==='lp'?'–':'0'}"><button data-act="inc" data-k="${k}" data-i="${i}" data-f="${f}" data-d="1" aria-label="${lab} erhöhen">+</button></div></div>`;
+}
+const isDropT=t=>/Drop/.test(t||''),isRPT=t=>/RP/.test(t||''),isLPT=t=>/LP/.test(t||'');
+function calcDrop(kg,ex){const k=num(kg);if(k==null)return'';const stp=stepOf(ex);return fmtKg(Math.max(stp,Math.round(k*.75/stp)*stp))}
+function ensureDrop(o,i,x){const s=o.sets[i];if(isDropT(x.tech)&&!s.dkgSet)s.dkg=calcDrop(s.kg,o.ex)}
+function dropHow(ex){const t=typOf(ex);return t==='Kurzhantel'?'leichteres Hantelpaar greifen':t==='Maschine'?'Stecker umstecken':'Gewicht am Kabel runterstellen'}
+function phases(k,i,x,v,o){
+  const t=x.tech||'';if(!t||t==='x')return'';ensureDrop(o,i,x);
+  const bo=/back-?off/i.test(x.l||'');let n=1;
+  const li=(title,sub,body,cls='')=>`<li class="${cls}"><div class="ph"><span class="pn">${n++}</span><b>${title}</b></div><small>${sub}</small>${body?`<div class="grid">${body}</div>`:''}</li>`;
+  let h='<ol class="phases">';
+  h+=li(bo?'Back-off-Satz':'Normaler Satz',`${x.lo}–${x.hi} Wdh., bis kurz vor dem Versagen${bo?' · ca. 15 % leichter als der Top-Satz':''}`,stepper(k,i,'kg',v.kg,'Gewicht (kg)')+stepper(k,i,'reps',v.reps,'Wiederholungen'));
+  if(isDropT(t))h+=li(`Sofort runter auf <span data-dk="${k}-${i}">${esc(v.dkg||'…')}</span> kg`,`<b class="now">Ohne Pause:</b> ${dropHow(o.ex)} (etwa −25 %) und weitermachen, bis nichts mehr geht.`,stepper(k,i,'dkg',v.dkg,'Drop-Gewicht (kg)')+stepper(k,i,'x',v.x,'Drop-Wdh.'),'drop');
+  if(isRPT(t))h+=li('15 Sekunden durchatmen','Gleiches Gewicht, dann noch 3–6 Wdh. bis zum Versagen.',stepper(k,i,'x',v.x,'Rest-Pause-Wdh.'),'drop');
+  if(isLPT(t))h+=li('Halbe Wiederholungen','Im gedehnten Bereich weitermachen (unten bzw. offen), 3–5 Stück, bis nichts mehr geht.',stepper(k,i,'lp',v.lp,'Halbe Wdh.'),'lp');
+  return h+'</ol>';
+}
+function updDrop(k,i,manual){const o=getObj(k),x=setDef(k,i),s=o.sets[i];if(!isDropT(x.tech))return;if(manual)s.dkgSet=true;else if(!s.dkgSet){s.dkg=calcDrop(s.kg,o.ex);main.querySelectorAll(`input[data-k="${k}"][data-i="${i}"][data-f="dkg"]`).forEach(el=>el.value=s.dkg)}main.querySelectorAll(`[data-dk="${k}-${i}"]`).forEach(el=>el.textContent=s.dkg||'…')}
+function techInfo(t,l){
+  const bo=/back-?off/i.test(l||'');
+  openSheet(`<h2>So geht dieser Satz</h2>${bo?'<p class="hl"><b>Back-off-Satz:</b> der zweite Satz nach dem schweren Top-Satz, etwa 15 % leichter und dafür mit mehr Wiederholungen.</p>':''}${isDropT(t)?'<p class="hl"><b>Drop-Satz:</b> Erst den Satz bis kurz vors Versagen. Dann <b>ohne Pause</b> das Gewicht um etwa ein Viertel senken (Stecker umstecken, leichteres Kurzhantel-Paar) und sofort weitermachen, bis gar nichts mehr geht. Das Drop-Gewicht rechnet die App aus; die Wiederholungen danach trägst du bei „Drop-Wdh.“ ein.</p>':''}${isRPT(t)?'<p class="hl"><b>Rest-Pause:</b> Nach dem Satz das Gewicht kurz ablegen, 15 Sekunden durchatmen und mit dem gleichen Gewicht noch 3–6 Wiederholungen machen.</p>':''}${isLPT(t)?'<p class="hl"><b>Teilwiederholungen (LP):</b> Wenn keine ganze Wiederholung mehr geht, noch 3–5 halbe Bewegungen im gedehnten Bereich machen, z. B. bei Seitheben und Curls die untere Hälfte.</p>':''}<p class="hl muted">Warum? So holst du mehr Muskelreiz aus einem Satz heraus und sparst Zeit.</p><button class="btn pri wide" id="no" style="margin-top:8px">Verstanden</button>`);
+  $('no').onclick=closeSheet;
 }
 function vSession(){
   const d=S.draft,day=dayDefOf(d);
@@ -440,9 +477,10 @@ function vFocus(d,day){
     const w=sl.warm[s.i],base=num(o.sets[0]?.kg);
     h+=`<p class="tgt">Aufwärmsatz ${s.i+1} von ${sl.warm.length}</p><p class="warmbig">${base!=null?fmtKg(r25(base*w.pct/100))+' kg':w.pct+' %'} × ${esc(w.reps)}</p><p class="muted" style="margin:0">${w.pct} % vom ersten Arbeitssatz · danach ${esc(restTxt(w.rest))} Pause</p>`;
   }else{
-    const x=setDef(s.k,s.i),v=o.sets[s.i];
-    h+=`<p class="tgt">${esc(x.l)} · ${esc(target(x))}</p><p class="muted" style="margin:2px 0 0;font-size:14px">Pause danach: ${esc(restTxt(x.rest))}</p><div class="grid">${stepper(s.k,s.i,'kg',v.kg,'Gewicht (kg)')}${stepper(s.k,s.i,'reps',v.reps,'Wiederholungen')}</div>`;
-    if(x.tech&&x.tech!=='x'||s.extra)h+=`<div style="margin-top:12px">${stepper(s.k,s.i,'x',v.x,x.free?'Zusatz-Wdh. (optional)':'Zusatz-Wdh. nach '+x.tech)}</div>`;
+    const x=setDef(s.k,s.i),v=o.sets[s.i],ph=phases(s.k,s.i,x,v,o),tc=x.tech&&x.tech!=='x';
+    h+=`<p class="tgt">${esc(x.l)}${tc?` <span class="techtag">${esc(TECHN[x.tech]||x.tech)}</span> <button class="info" data-act="techinfo" data-t="${esc(x.tech)}" data-l="${esc(x.l)}" aria-label="Erklärung zu ${esc(TECHO[x.tech]||x.tech)}">?</button>`:''}</p><p class="muted" style="margin:2px 0 0;font-size:14px">${tc?'':esc(target(x))+' · '}Pause danach: ${esc(restTxt(x.rest))}</p>`;
+    h+=ph||`<div class="grid">${stepper(s.k,s.i,'kg',v.kg,'Gewicht (kg)')}${stepper(s.k,s.i,'reps',v.reps,'Wiederholungen')}</div>`;
+    if(s.extra)h+=`<div style="margin-top:12px">${stepper(s.k,s.i,'x',v.x,'Zusatz-Wdh. (optional)')}</div>`;
     h+=`<div class="feel"><span class="stlab">Wie war's? (beeinflusst den nächsten Vorschlag)</span><div class="seg" role="group" aria-label="Gefühl">${['leicht','passt','hart'].map(f=>`<button data-act="feel" data-k="${s.k}" data-i="${s.i}" data-v="${f}" class="${v.feel===f?'on':''}" aria-pressed="${v.feel===f}">${f[0].toUpperCase()+f.slice(1)}</button>`).join('')}</div></div>`;
   }
   const nx=nextUndone(d,idx);
@@ -460,8 +498,12 @@ function vFinish(d){
   return`<article class="card rise" style="text-align:center"><p style="font-size:52px;margin:6px 0" class="pop" aria-hidden="true">💪</p><h2>Geschafft!</h2><div class="stats" style="text-align:left"><div class="stat"><b>${s.min}</b><small>Minuten</small></div><div class="stat"><b>${s.sets}</b><small>Sätze</small></div><div class="stat"><b>${fmtVol(s.vol)}</b><small>bewegt</small></div><div class="stat"><b>${s.prs.length}</b><small>Rekorde 🏆</small></div></div>${s.prs.length?`<p class="hl" style="text-align:left">🏆 ${s.prs.map(esc).join(' · ')}</p>`:''}<label class="field" style="display:block;text-align:left;margin-top:14px"><span class="lab">Notiz zum Training (optional)</span><textarea data-f="snote" placeholder="z. B. Gerät besetzt, wenig Zeit, müde">${esc(d.note)}</textarea></label><div class="donebar"><button class="donebtn" data-act="finish">Training speichern</button></div><button class="btn wide" style="margin-top:10px" data-act="extra">+ Extra-Übung</button><button class="btn ghost wide" style="margin-top:8px" data-act="mode" data-m="list">Sätze nochmal ansehen</button></article>`;
 }
 function listRow(k,i,x,v,letter){
-  const extra=x.tech&&x.tech!=='x'||x.free;
-  return`<div class="set${v.done?' done':''}"><div class="lbl"><b>${letter?`<i>${letter}</i>`:''}${esc(x.l)} ${v.pr?'<span class="prmark">🏆 Rekord</span>':''}</b><small>${esc(target(x))} · Pause ${esc(restTxt(x.rest))}</small></div><div class="ctrl">${stepper(k,i,'kg',v.kg,'kg')}${stepper(k,i,'reps',v.reps,'Wdh')}${extra?`<div><span class="stlab">+</span><input class="x" inputmode="numeric" aria-label="Zusatz-Wiederholungen" data-k="${k}" data-i="${i}" data-f="x" value="${esc(v.x)}" placeholder="+"></div>`:''}<div><span class="stlab">&nbsp;</span><button class="okb" data-act="done" data-k="${k}" data-i="${i}" aria-pressed="${!!v.done}" aria-label="${esc(x.l)} erledigt">✓</button></div></div></div>`;
+  const t=x.tech&&x.tech!=='x'?x.tech:'',o=getObj(k);if(t)ensureDrop(o,i,x);
+  let ph='';
+  if(isDropT(t))ph+=`<div class="lph"><span class="lphl">↓ Drop ohne Pause</span>${stepper(k,i,'dkg',v.dkg,'kg')}${stepper(k,i,'x',v.x,'Wdh')}</div>`;
+  if(isRPT(t))ph+=`<div class="lph"><span class="lphl">15 s Pause, dann</span>${stepper(k,i,'x',v.x,'Wdh')}</div>`;
+  if(isLPT(t))ph+=`<div class="lph"><span class="lphl">Halbe Wdh.</span>${stepper(k,i,'lp',v.lp,'Stück')}</div>`;
+  return`<div class="set${v.done?' done':''}"><div class="lbl"><b>${letter?`<i>${letter}</i>`:''}${esc(x.l)}${t?` <span class="techtag">${esc(TECHN[t])}</span> <button class="info" data-act="techinfo" data-t="${esc(t)}" data-l="${esc(x.l)}" aria-label="Erklärung">?</button>`:''} ${v.pr?'<span class="prmark">🏆 Rekord</span>':''}</b><small>${x.free?'frei eintragen':`${x.lo}–${x.hi} Wdh · ${x.rir} RIR`} · Pause ${esc(restTxt(x.rest))}</small></div><div class="ctrl">${stepper(k,i,'kg',v.kg,'kg')}${stepper(k,i,'reps',v.reps,'Wdh')}${x.free?`<div><span class="stlab">+</span><input class="x" inputmode="numeric" aria-label="Zusatz-Wiederholungen" data-k="${k}" data-i="${i}" data-f="x" value="${esc(v.x)}" placeholder="+"></div>`:''}<div><span class="stlab">&nbsp;</span><button class="okb" data-act="done" data-k="${k}" data-i="${i}" aria-pressed="${!!v.done}" aria-label="${esc(x.l)} erledigt">✓</button></div></div>${ph}</div>`;
 }
 function vList(d,day){
   let h='';
@@ -511,7 +553,7 @@ function vPlan(){
   h+=S.plan.days.map((d,i)=>`<div class="card rise"><div class="ex" style="grid-template-columns:54px minmax(0,1fr)">${badge(i,d.short||i+1)}<div><h3>${esc(d.name)}</h3><small class="muted">${d.blocks.flat().length} Übungen · ${d.blocks.flat().reduce((a,sl)=>a+sl.sets.length,0)} Arbeitssätze · ~${estMin(d)} Min.</small></div></div><div class="mini"><button class="btn sm pri" data-act="dedit" data-i="${i}">Bearbeiten</button><button class="btn sm" data-act="dup" data-i="${i}">Duplizieren</button><button class="btn sm" data-act="dmv" data-d="-1" data-i="${i}" aria-label="${esc(d.name)} nach oben"${i?'':' disabled'}>↑</button><button class="btn sm" data-act="dmv" data-d="1" data-i="${i}" aria-label="${esc(d.name)} nach unten"${i<S.plan.days.length-1?'':' disabled'}>↓</button><button class="btn sm ghost" data-act="ddel" data-i="${i}">Löschen</button></div></div>`).join('');
   h+=`<button class="btn pri wide rise" data-act="dadd">+ Neuen Trainingstag anlegen</button>`;
   h+=`<div class="card rise"><h2>Einstellungen</h2><div style="margin-top:6px">${[['big','Große Schrift','Alles etwas größer und leichter lesbar'],['sound','Ton bei Pausenende',''],['vib','Vibration bei Pausenende','Auf dem iPhone nicht verfügbar']].map(([k,t,s])=>`<label class="sw"><span>${t}${s?`<br><small class="muted">${s}</small>`:''}</span><input type="checkbox" data-pref="${k}"${P[k]?' checked':''}></label>`).join('')}<div class="sw"><span>Start-Ansicht im Training</span><div class="seg" role="group" aria-label="Start-Ansicht" style="width:170px"><button data-act="mode" data-m="focus" class="${P.mode==='focus'?'on':''}" aria-pressed="${P.mode==='focus'}">Fokus</button><button data-act="mode" data-m="list" class="${P.mode==='list'?'on':''}" aria-pressed="${P.mode==='list'}">Liste</button></div></div></div></div>`;
-  h+=`<div class="card rise"><h2>Kurz-Regeln</h2><p class="hl"><b>Vorschläge:</b> Die App füllt Gewicht und Wdh. vom letzten Mal vor. Hast du das obere Ende geschafft (oder „leicht“ angetippt), schlägt sie mehr Gewicht vor.</p><p class="hl"><b>Drop:</b> direkt −25 % bis Versagen. <b>RP:</b> 15 s Pause, 3–6 Wdh. anhängen. <b>LP:</b> 3–5 halbe Wdh. in der Dehnung.</p><p class="hl"><b>Pause 0 s</b> = direkt weiter, z. B. im Supersatz von a zu b.</p></div>`;
+  h+=`<div class="card rise"><h2>Kurz-Regeln</h2><p class="hl"><b>Vorschläge:</b> Die App füllt Gewicht und Wdh. vom letzten Mal vor. Hast du das obere Ende geschafft (oder „leicht“ angetippt), schlägt sie mehr Gewicht vor.</p><p class="hl"><b>Drop-Satz:</b> nach dem Satz ohne Pause ca. 25 % leichter weitermachen bis zum Versagen – die App rechnet das Gewicht aus. <b>Rest-Pause:</b> 15 s durchatmen, gleiches Gewicht, noch 3–6 Wdh. <b>Teilwdh.:</b> 3–5 halbe Wdh. in der Dehnung. Bei jedem Satz mit Technik erklärt dir das <b>?</b> den Ablauf.</p><p class="hl"><b>Pause 0 s</b> = direkt weiter, z. B. im Supersatz von a zu b.</p></div>`;
   if(S.mode!=='db')h+=`<div class="card rise"><h2>Daten & Backup</h2><p class="hl">Deine Daten liegen nur auf diesem Gerät. Mach ab und zu ein Backup, z. B. in iCloud, Google Drive oder per Mail an dich selbst.</p><p class="hl muted" id="lastbk">${esc(lastBackupTxt())}</p><div class="grid2"><button class="btn pri" data-act="export">Backup sichern</button><label class="btn" style="display:grid;place-items:center;cursor:pointer">Backup laden<input type="file" accept="application/json,.json" id="impfile" hidden></label></div></div>`;
   return h+`<button class="btn ghost wide rise" data-act="reset">Standardplan wiederherstellen</button>`;
 }
@@ -530,7 +572,7 @@ function vEdit(){
       if(!ss){h+=`<div class="sechead"><span class="lab" style="margin:0">Aufwärmsätze (% vom 1. Arbeitssatz)</span><button class="btn sm" data-act="wadd" data-b="${bi}" data-s="${si}">+ Warm-up</button></div>`;
         (sl.warm||[]).forEach((w,wi)=>{h+=`<div class="wrow"><label><span class="lab">%</span><input inputmode="numeric" data-pf="pct" data-b="${bi}" data-s="${si}" data-i="${wi}" value="${esc(w.pct)}"></label><label><span class="lab">Wdh</span><input data-pf="wreps" data-b="${bi}" data-s="${si}" data-i="${wi}" value="${esc(w.reps)}"></label><label><span class="lab">Pause s</span><input inputmode="numeric" data-pf="wrest" data-b="${bi}" data-s="${si}" data-i="${wi}" value="${esc(w.rest)}"></label><button class="xbtn" data-act="wdel" data-b="${bi}" data-s="${si}" data-i="${wi}" aria-label="Warm-up ${wi+1} entfernen">×</button></div>`})}
       h+=`<div class="sechead"><span class="lab" style="margin:0">Arbeitssätze</span><button class="btn sm" data-act="sadd" data-b="${bi}" data-s="${si}">+ Satz</button></div>`;
-      sl.sets.forEach((x,i)=>{h+=`<div class="srow"><label class="wide2"><span class="lab">Bezeichnung</span><input data-pf="l" data-b="${bi}" data-s="${si}" data-i="${i}" value="${esc(x.l)}"></label><label><span class="lab">Wdh von</span><input inputmode="numeric" data-pf="lo" data-b="${bi}" data-s="${si}" data-i="${i}" value="${esc(x.lo)}"></label><label><span class="lab">bis</span><input inputmode="numeric" data-pf="hi" data-b="${bi}" data-s="${si}" data-i="${i}" value="${esc(x.hi)}"></label><label><span class="lab">RIR</span><input data-pf="rir" data-b="${bi}" data-s="${si}" data-i="${i}" value="${esc(x.rir)}"></label><label><span class="lab">Pause s</span><input inputmode="numeric" data-pf="rest" data-b="${bi}" data-s="${si}" data-i="${i}" value="${esc(x.rest)}"></label><label><span class="lab">Technik</span><select data-pf="tech" data-b="${bi}" data-s="${si}" data-i="${i}">${TECHS.map(t=>`<option value="${esc(t)}"${t===x.tech?' selected':''}>${t||'keine'}</option>`).join('')}</select></label><button class="xbtn" data-act="sdelset" data-b="${bi}" data-s="${si}" data-i="${i}" aria-label="${esc(x.l)} entfernen">×</button></div>`});
+      sl.sets.forEach((x,i)=>{h+=`<div class="srow"><label class="wide2"><span class="lab">Bezeichnung</span><input data-pf="l" data-b="${bi}" data-s="${si}" data-i="${i}" value="${esc(x.l)}"></label><label><span class="lab">Wdh von</span><input inputmode="numeric" data-pf="lo" data-b="${bi}" data-s="${si}" data-i="${i}" value="${esc(x.lo)}"></label><label><span class="lab">bis</span><input inputmode="numeric" data-pf="hi" data-b="${bi}" data-s="${si}" data-i="${i}" value="${esc(x.hi)}"></label><label><span class="lab">RIR</span><input data-pf="rir" data-b="${bi}" data-s="${si}" data-i="${i}" value="${esc(x.rir)}"></label><label><span class="lab">Pause s</span><input inputmode="numeric" data-pf="rest" data-b="${bi}" data-s="${si}" data-i="${i}" value="${esc(x.rest)}"></label><label><span class="lab">Technik</span><select data-pf="tech" data-b="${bi}" data-s="${si}" data-i="${i}">${TECHS.map(t=>`<option value="${esc(t)}"${t===x.tech?' selected':''}>${TECHO[t]}</option>`).join('')}</select></label><button class="xbtn" data-act="sdelset" data-b="${bi}" data-s="${si}" data-i="${i}" aria-label="${esc(x.l)} entfernen">×</button></div>`});
       h+='</details>';
       if(ss)h+=`<button class="btn sm ghost" data-act="ssrem" data-b="${bi}" data-s="${si}" style="margin-top:6px">${'abc'[si]} aus Supersatz lösen</button>`;
       h+='</div>';
@@ -617,7 +659,7 @@ function goStep(d,s){d.cur=s?skey(s):'';queueDraft();render();scrollTo({top:0,be
 function completeSet(k,i,advance){
   const d=S.draft,o=getObj(k),s=o.sets[i];
   if(num(s.reps)==null){toast('Bitte zuerst die Wiederholungen eintragen');main.querySelector(`input[data-k="${k}"][data-i="${i}"][data-f="reps"]`)?.focus();return}
-  s.done=true;const pr=checkPR(o,s);
+  s.done=true;s.tech=setDef(k,i).tech||'';const pr=checkPR(o,s);
   const ns=o.sets[i+1],nd=setDef(k,i+1);if(ns&&!ns.done&&num(ns.kg)==null&&num(s.kg)!=null){const bo=/back-?off/i.test(nd.l||''),stp=stepOf(o.ex);ns.kg=fmtKg(bo?Math.max(0,Math.round(num(s.kg)*.85/stp)*stp):num(s.kg));if(num(ns.reps)==null&&nd.lo)ns.reps=String(nd.lo)}
   const all=steps(d),idx=all.findIndex(t=>t.k===k&&t.kind==='set'&&t.i===i),nx=nextUndone(d,idx);
   const x=setDef(k,i),label=nx?'Nächster: '+stepTitle(nx):'Letzter Satz geschafft';
@@ -631,8 +673,8 @@ main.addEventListener('click',async e=>{
   if(a==='start'){S.draft=newDraft(b.dataset.d);queueDraft();render();scrollTo(0,0);announce('Training gestartet')}
   else if(a==='mode'){P.mode=b.dataset.m;saveP();render()}
   else if(a==='inc'){const o=getObj(k),i=+b.dataset.i,f=b.dataset.f,dir=+b.dataset.d;const cur=num(o.sets[i][f]);
-    let v;if(f==='kg'){const stp=stepOf(o.ex);v=cur==null?(dir>0?stp:0):Math.max(0,cur+dir*stp);v=fmtKg(v)}else{v=String(Math.max(0,(cur==null?(f==='reps'?(setDef(k,i).lo||0):0):cur)+(cur==null?0:dir)))}
-    setVal(k,i,f,v);const inp=main.querySelector(`input[data-k="${k}"][data-i="${i}"][data-f="${f}"]`);if(inp){inp.classList.remove('pop');void inp.offsetWidth;inp.classList.add('pop')}}
+    let v;if(f==='kg'||f==='dkg'){const stp=stepOf(o.ex);v=cur==null?(dir>0?stp:0):Math.max(0,cur+dir*stp);v=fmtKg(v)}else{v=String(Math.max(0,(cur==null?(f==='reps'?(setDef(k,i).lo||0):0):cur)+(cur==null?0:dir)))}
+    setVal(k,i,f,v);if(f==='kg')updDrop(k,i);if(f==='dkg')updDrop(k,i,true);const inp=main.querySelector(`input[data-k="${k}"][data-i="${i}"][data-f="${f}"]`);if(inp){inp.classList.remove('pop');void inp.offsetWidth;inp.classList.add('pop')}}
   else if(a==='feel'){const s=getObj(k).sets[+b.dataset.i];s.feel=s.feel===b.dataset.v?'':b.dataset.v;b.parentElement.querySelectorAll('button').forEach(x=>{const on=x===b&&!!s.feel;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});queueDraft()}
   else if(a==='done'){const o=getObj(k),i=+b.dataset.i,s=o.sets[i];
     if(P.mode==='focus'&&b.dataset.step!=null){if(s.done){const all=steps(S.draft);goStep(S.draft,nextUndone(S.draft,+b.dataset.step))}else completeSet(k,i,true)}
@@ -647,6 +689,7 @@ main.addEventListener('click',async e=>{
   else if(a==='extra')pick('Extra-Übung',id=>{S.draft.extras.push({ex:id,orig:null,note:'',sets:[{kg:'',reps:'',x:'',feel:'',done:false}]});queueDraft();const xi=S.draft.extras.length-1;if(P.mode==='focus')goStep(S.draft,{k:'x'+xi,kind:'set',i:0});else render()});
   else if(a==='xset'){getObj(k).sets.push({kg:'',reps:'',x:'',feel:'',done:false});queueDraft();if(P.mode==='focus'){const o=getObj(k);goStep(S.draft,{k,kind:'set',i:o.sets.length-1})}else render()}
   else if(a==='xdel'){const before=clone(S.draft.extras);S.draft.extras.splice(+k.slice(1),1);S.draft.cur='';queueDraft();render();toast('Extra-Übung entfernt',()=>{S.draft.extras=before;queueDraft()})}
+  else if(a==='techinfo')techInfo(b.dataset.t,b.dataset.l);
   else if(a==='tstart')startT(+b.dataset.sec,b.dataset.lab);
   else if(a==='discard'){const before=clone(S.draft);S.draft=null;queueDraft();render();toast('Training verworfen',()=>{S.draft=before;queueDraft()})}
   else if(a==='finish'){
@@ -700,7 +743,7 @@ function onField(e){
   if(f==='histex'){histEx=t.value;render();return}
   if(!S.draft)return;const d=S.draft;
   if(f==='date')d.date=t.value;else if(f==='snote')d.note=t.value;
-  else{const o=getObj(t.dataset.k);if(!o)return;const i=+t.dataset.i;if(f==='note')o.note=t.value;else o.sets[i][f]=t.value}
+  else{const o=getObj(t.dataset.k);if(!o)return;const i=+t.dataset.i;if(f==='note')o.note=t.value;else{o.sets[i][f]=t.value;if(f==='kg')updDrop(t.dataset.k,i);if(f==='dkg')updDrop(t.dataset.k,i,true)}}
   queueDraft();
 }
 main.addEventListener('input',e=>{const t=e.target;if(t.tagName!=='SELECT'&&t.type!=='checkbox'&&t.type!=='file')onField(e)});
