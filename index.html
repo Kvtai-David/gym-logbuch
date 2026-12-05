@@ -220,6 +220,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 4px;b
 .ed .wrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 40px;gap:6px;align-items:end;padding:6px 0}
 .ed .srow input,.ed .srow select,.ed .wrow input{min-height:42px;padding:8px 6px;font-size:15px}
 .xbtn{border:0;background:var(--soft);border-radius:10px;height:42px;width:40px;font-size:18px;color:var(--mute)}
+.tplcard{border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}.tplcard.act{border:2px solid var(--cob)}
 .mini{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .sechead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);min-height:52px}
@@ -259,28 +260,78 @@ const BADGE=[['var(--cobbg)',0],['var(--red)',0],['var(--yel)',1],['#11803a',0],
 const DEF_G=[
 ['brustpresse','Brustpresse','Maschine','Brust'],['pecfly','Pec-Fly','Maschine','Brust'],['latzug','Latzug','Maschine','Rücken'],['rudermaschine','Rudermaschine','Maschine','Rücken'],['klimmzug','Klimmzug-Maschine (unterstützt)','Maschine','Rücken'],['schulterpresse','Schulterpresse','Maschine','Schultern'],['beinpresse','Beinpresse','Maschine','Beine'],['beinstrecker','Beinstrecker','Maschine','Beine'],['adduktoren','Adduktorenmaschine','Maschine','Beine'],['bauch','Bauchmaschine','Maschine','Bauch'],
 ['trizeps_seil','Trizepsdrücken (Seil)','Kabel','Trizeps'],['trizeps_stange','Trizepsdrücken (Stange/V-Griff)','Kabel','Trizeps'],['kabel_seitheben','Kabel-Seitheben einarmig','Kabel','Schultern'],['kabelrudern','Kabelrudern einarmig','Kabel','Rücken'],
+['reverse_fly','Reverse Butterfly','Maschine','hintere Schulter'],['kabel_beinbeuger','Kabel-Beinbeuger stehend','Kabel','Beinbeuger'],
 ['kh_seitheben','KH-Seitheben','Kurzhantel','Schultern'],['kh_schraeg','KH-Schrägbank-Curls','Kurzhantel','Bizeps'],['kh_hammer','KH-Hammer-Curls','Kurzhantel','Bizeps'],['kh_preacher','KH-Preacher-Curls (Scottbank)','Kurzhantel','Bizeps'],['kh_curls','KH-Curls stehend','Kurzhantel','Bizeps']
 ].map(([id,name,typ,muskel])=>({id,name,typ,muskel,step:STEP[typ]}));
 const st=(l,lo,hi,rir,rest,tech='')=>({l,lo,hi,rir,rest,tech});
 const wu=(pct,reps,rest)=>({pct,reps,rest});
-const W3=()=>[wu(50,'5',30),wu(75,'3',30),wu(90,'1',60)],W1=()=>[wu(65,'3–4',30)];
-const RND=(ex,lo,hi,tech,rest,hint='')=>({ex,hint,warm:[],sets:[st('Runde 1',lo,hi,'0–1',rest),st('Runde 2',lo,hi,'0',rest),st('Runde 3',lo,hi,'0',0,tech)]});
-const DEF_P=()=>({days:[
+const W3=()=>[wu(50,'5',30),wu(75,'3',30),wu(90,'1',60)],W2=()=>[wu(50,'5',30),wu(75,'3',45)],W1=()=>[wu(65,'3–4',30)],WL=()=>[wu(50,'8',30)];
+const one=(ex,warm,sets,hint='')=>[{ex,hint,warm,sets}];
+const ss=(a,b)=>{[a,b].forEach((o,si)=>o.sets.forEach((x,i)=>x.rest=si===0?0:(i<o.sets.length-1?75:0)));return[a,b]};
+const rounds=(ex,n,lo,hi,tech,hint='')=>({ex,hint,warm:[],sets:Array.from({length:n},(_,i)=>st('Runde '+(i+1),lo,hi,i?'0':'0–1',0,i===n-1?tech:''))});
+const PLANS={
+p35:{name:'35 Min. kompakt',desc:'5 Übungen pro Tag, viele Intensitätstechniken – das Maximum in kurzer Zeit.',make:()=>({days:[
 {id:'t1',short:'Mo',name:'Druck, Zug & Bizeps',blocks:[
-[{ex:'brustpresse',hint:'',warm:W3(),sets:[st('Top',6,8,'1',120),st('Back-off',9,12,'0',0,'Drop')]}],
-[{ex:'latzug',hint:'',warm:W1(),sets:[st('Top',6,10,'1',120),st('Back-off',10,12,'0',0,'RP')]}],
-[{ex:'beinpresse',hint:'',warm:[wu(50,'5',30),wu(75,'3',45)],sets:[st('Top',7,9,'1',120),st('Back-off −10 %',10,12,'0–1',0)]}],
-[RND('kh_seitheben',12,15,'Drop + LP',0),RND('kh_schraeg',10,12,'LP',75)]]},
+ one('brustpresse',W3(),[st('Top',6,8,'1',120),st('Back-off',9,12,'0',0,'Drop')]),
+ one('latzug',W1(),[st('Top',6,10,'1',120),st('Back-off',10,12,'0',0,'RP')]),
+ one('beinpresse',W2(),[st('Top',7,9,'1',120),st('Back-off −10 %',10,12,'0–1',0)]),
+ ss(rounds('kh_seitheben',3,12,15,'Drop + LP'),rounds('kh_schraeg',3,10,12,'LP'))]},
 {id:'t2',short:'Mi',name:'Schulter, Rücken & Arme',blocks:[
-[{ex:'schulterpresse',hint:'',warm:W3(),sets:[st('Top',6,8,'1',120),st('Back-off',9,12,'0',0,'Drop')]}],
-[{ex:'rudermaschine',hint:'brustgestützt',warm:W1(),sets:[st('Top',6,8,'1',120),st('Back-off',10,12,'0',0,'RP')]}],
-[{ex:'pecfly',hint:'',warm:[wu(50,'8',30)],sets:[st('Satz 1',10,15,'0–1',90),st('Satz 2',10,15,'0',0,'Drop + LP')]}],
-[RND('trizeps_seil',10,12,'Drop',0),RND('kh_hammer',10,12,'RP',75)]]},
+ one('schulterpresse',W3(),[st('Top',6,8,'1',120),st('Back-off',9,12,'0',0,'Drop')]),
+ one('rudermaschine',W1(),[st('Top',6,8,'1',120),st('Back-off',10,12,'0',0,'RP')],'brustgestützt'),
+ one('pecfly',WL(),[st('Satz 1',10,15,'0–1',90),st('Satz 2',10,15,'0',0,'Drop + LP')]),
+ ss(rounds('trizeps_seil',3,10,12,'Drop'),rounds('kh_hammer',3,10,12,'RP'))]},
 {id:'t3',short:'Fr',name:'Brust, Rücken & Arme',blocks:[
-[{ex:'brustpresse',hint:'',warm:W3(),sets:[st('Top',8,10,'1',120),st('Back-off',10,12,'0',0,'RP')]}],
-[{ex:'latzug',hint:'enger/neutraler Griff',warm:W1(),sets:[st('Top',8,10,'1',120),st('Back-off',10,12,'0',0,'Drop')]}],
-[{ex:'beinstrecker',hint:'',warm:[wu(50,'8',30)],sets:[st('Satz 1',10,15,'0–1',90),st('Satz 2',10,15,'0',0,'Drop + LP')]}],
-[RND('trizeps_stange',10,12,'Drop',0),RND('kabel_seitheben',12,15,'Drop + LP',75,'je Arm')]]}]});
+ one('brustpresse',W3(),[st('Top',8,10,'1',120),st('Back-off',10,12,'0',0,'RP')]),
+ one('latzug',W1(),[st('Top',8,10,'1',120),st('Back-off',10,12,'0',0,'Drop')],'enger/neutraler Griff'),
+ one('beinstrecker',WL(),[st('Satz 1',10,15,'0–1',90),st('Satz 2',10,15,'0',0,'Drop + LP')]),
+ ss(rounds('trizeps_stange',3,10,12,'Drop'),rounds('kabel_seitheben',3,12,15,'Drop + LP','je Arm'))]}]})},
+p45:{name:'45 Min. komplett',desc:'6 Übungen: Bizeps und Trizeps jeden Tag, Beine 2×, hintere Schulter, mehr Sätze für Brust und Rücken.',make:()=>({days:[
+{id:'m1',short:'Mo',name:'Brust, Rücken & Arme',blocks:[
+ one('brustpresse',W3(),[st('Top',6,8,'1',150),st('Back-off 1',9,12,'0–1',120),st('Back-off 2',9,12,'0',0,'Drop')]),
+ one('latzug',W1(),[st('Top',6,10,'1',150),st('Back-off 1',10,12,'0–1',120),st('Back-off 2',10,12,'0',0,'RP')]),
+ one('beinpresse',W2(),[st('Top',7,9,'1',120),st('Back-off −10 %',10,12,'0–1',0)]),
+ one('kh_seitheben',[],[st('Satz 1',12,15,'0–1',60),st('Satz 2',12,15,'0–1',60),st('Satz 3',12,15,'0',60),st('Satz 4',12,15,'0',0,'Drop + LP')]),
+ ss(rounds('trizeps_stange',3,10,12,'Drop'),rounds('kh_schraeg',3,10,12,'LP'))]},
+{id:'m2',short:'Mi',name:'Schulter, Rücken & Arme',blocks:[
+ one('schulterpresse',W3(),[st('Top',6,8,'1',150),st('Back-off',9,12,'0',0,'Drop')]),
+ one('rudermaschine',W1(),[st('Top',6,8,'1',150),st('Back-off 1',10,12,'0–1',120),st('Back-off 2',10,12,'0',0,'RP')],'brustgestützt'),
+ one('pecfly',WL(),[st('Satz 1',10,15,'0–1',90),st('Satz 2',10,15,'0',90),st('Satz 3',10,15,'0',0,'Drop + LP')]),
+ one('beinstrecker',WL(),[st('Satz 1',10,15,'0–1',90),st('Satz 2',10,15,'0',0,'Drop + LP')]),
+ ss(rounds('trizeps_seil',3,10,12,'Drop'),rounds('kh_hammer',3,10,12,'RP'))]},
+{id:'m3',short:'Fr',name:'Brust, Rücken, Schultern & Arme',blocks:[
+ one('brustpresse',W3(),[st('Top',8,10,'1',150),st('Back-off 1',10,12,'0–1',120),st('Back-off 2',10,12,'0',0,'RP')]),
+ one('latzug',W1(),[st('Top',8,10,'1',150),st('Back-off 1',10,12,'0–1',120),st('Back-off 2',10,12,'0',0,'Drop')],'enger/neutraler Griff'),
+ one('reverse_fly',[],[st('Satz 1',12,15,'0–1',60),st('Satz 2',12,15,'0–1',60),st('Satz 3',12,15,'0',0,'Drop')]),
+ one('kabel_seitheben',[],[st('Satz 1',12,15,'0–1',45),st('Satz 2',12,15,'0–1',45),st('Satz 3',12,15,'0',45),st('Satz 4',12,15,'0',0,'Drop + LP')],'je Arm'),
+ ss(rounds('trizeps_stange',3,10,12,'Drop'),rounds('kh_preacher',3,10,12,'LP'))]}]})},
+popt:{name:'Optimal ohne Zeitlimit',desc:'Maximaler Muskelaufbau: 9–13 Sätze pro Muskel und Woche, längere Pausen, saubere Sätze bis 0–1 RIR, Techniken nur am Ende.',make:()=>({days:[
+{id:'o1',short:'Mo',name:'Ganzkörper A · Brust-Fokus',blocks:[
+ one('brustpresse',W3(),[st('Satz 1',6,8,'1',180),st('Satz 2',8,10,'1',150),st('Satz 3',8,10,'0–1',0)]),
+ one('latzug',W1(),[st('Satz 1',8,10,'1',150),st('Satz 2',8,12,'1',150),st('Satz 3',8,12,'0–1',0)]),
+ one('beinpresse',W2(),[st('Satz 1',8,10,'1',150),st('Satz 2',8,12,'1',150),st('Satz 3',10,12,'0–1',0)]),
+ one('pecfly',WL(),[st('Satz 1',10,15,'0–1',90),st('Satz 2',10,15,'0–1',90),st('Satz 3',10,15,'0',0,'LP')]),
+ one('kabel_beinbeuger',[],[st('Satz 1',10,15,'0–1',60),st('Satz 2',10,15,'0–1',60),st('Satz 3',10,15,'0',0)],'je Bein'),
+ one('kh_seitheben',[],[st('Satz 1',12,20,'0–1',60),st('Satz 2',12,20,'0–1',60),st('Satz 3',12,20,'0',0,'LP')]),
+ ss(rounds('trizeps_stange',3,10,12,''),rounds('kh_schraeg',3,10,12,'LP'))]},
+{id:'o2',short:'Mi',name:'Ganzkörper B · Rücken & Schultern',blocks:[
+ one('schulterpresse',W3(),[st('Satz 1',6,10,'1',150),st('Satz 2',8,10,'1',150),st('Satz 3',8,12,'0–1',0)]),
+ one('rudermaschine',W1(),[st('Satz 1',8,10,'1',150),st('Satz 2',8,12,'1',150),st('Satz 3',8,12,'0–1',0)],'brustgestützt'),
+ one('klimmzug',W1(),[st('Satz 1',8,12,'1',150),st('Satz 2',8,12,'1',150),st('Satz 3',8,12,'0–1',0)],'neutraler Griff'),
+ one('beinstrecker',WL(),[st('Satz 1',10,15,'0–1',90),st('Satz 2',10,15,'0–1',90),st('Satz 3',10,15,'0',0,'LP')]),
+ one('reverse_fly',[],[st('Satz 1',12,20,'0–1',60),st('Satz 2',12,20,'0–1',60),st('Satz 3',12,20,'0',0)]),
+ one('kh_seitheben',[],[st('Satz 1',12,20,'0–1',60),st('Satz 2',12,20,'0–1',60),st('Satz 3',12,20,'0',0,'LP')]),
+ ss(rounds('trizeps_seil',3,10,12,''),rounds('kh_hammer',3,10,12,''))]},
+{id:'o3',short:'Fr',name:'Ganzkörper C · Arme & Schultern',blocks:[
+ one('brustpresse',W3(),[st('Satz 1',8,10,'1',150),st('Satz 2',10,12,'1',150),st('Satz 3',10,12,'0–1',0)]),
+ one('latzug',W1(),[st('Satz 1',8,10,'1',150),st('Satz 2',10,12,'1',150),st('Satz 3',10,12,'0–1',0)],'enger/neutraler Griff'),
+ one('beinpresse',W2(),[st('Satz 1',10,12,'1',150),st('Satz 2',10,15,'0–1',0)]),
+ one('kabel_beinbeuger',[],[st('Satz 1',10,15,'0–1',60),st('Satz 2',10,15,'0–1',60),st('Satz 3',10,15,'0',0)],'je Bein'),
+ one('kabel_seitheben',[],[st('Satz 1',12,20,'0–1',45),st('Satz 2',12,20,'0–1',45),st('Satz 3',12,20,'0–1',45),st('Satz 4',12,20,'0',0,'LP')],'je Arm'),
+ one('reverse_fly',[],[st('Satz 1',12,20,'0–1',60),st('Satz 2',12,20,'0',0)]),
+ one('pecfly',[],[st('Satz 1',12,15,'0–1',90),st('Satz 2',12,15,'0',0,'LP')]),
+ ss(rounds('trizeps_stange',4,10,15,''),rounds('kh_preacher',4,10,12,'LP'))]}]})}};
+const DEF_P=()=>PLANS.p35.make();
 const TPL=[
 ['Top + Back-off',()=>[st('Top',6,10,'1',120),st('Back-off',10,12,'0',0,'Drop')]],
 ['3 × 8–12',()=>[st('Satz 1',8,12,'1',90),st('Satz 2',8,12,'1',90),st('Satz 3',8,12,'0',0)]],
@@ -325,7 +376,7 @@ function migrate(p){
 }
 function migrateG(g){return(g||[]).map(x=>Object.assign({step:STEP[x.typ]||2.5},x))}
 
-const S={geraete:clone(DEF_G),plan:DEF_P(),sessions:[],draft:null,mode:''};
+const S={geraete:clone(DEF_G),plan:Object.assign(DEF_P(),{tpl:'p35'}),sessions:[],draft:null,mode:''};
 let db=null,cfgRef=null,draftRef=null,sesCol=null,wq=Promise.resolve(),dTimer=null,cTimer=null,histEx='',edDay=null;
 const openDet=new Set();
 
@@ -547,15 +598,22 @@ function drawChart(){
 }
 /* ---------- plan ---------- */
 function estMin(d){let s=120;d.blocks.forEach(b=>{b.forEach(sl=>{(sl.warm||[]).forEach(w=>s+=30+(+w.rest||0));sl.sets.forEach(x=>s+=45+(+x.rest||0))});s+=60});return Math.round(s/60)}
+function ensureDevices(plan){plan.days.forEach(d=>d.blocks.forEach(b=>b.forEach(sl=>{if(!gById(sl.ex)){const g=DEF_G.find(x=>x.id===sl.ex);if(g)S.geraete.push(clone(g))}})))}
+function weekSets(plan){const w={};plan.days.forEach(d=>d.blocks.forEach(b=>b.forEach(sl=>{const g=gById(sl.ex)||DEF_G.find(x=>x.id===sl.ex);const m=g?.muskel||'Sonstiges';w[m]=(w[m]||0)+sl.sets.length})));return Object.entries(w).sort((a,b)=>b[1]-a[1])}
+const PLANTIME={p35:'~30–35 Min.',p45:'~40–45 Min.',popt:'~60–75 Min.'};
+function planCard(key){const t=PLANS[key],pl=t.make(),act=S.plan.tpl===key;const n=Math.max(...pl.days.map(d=>d.blocks.flat().length));
+  return`<div class="tplcard${act?' act':''}"><div class="sechead" style="margin:0"><b>${esc(t.name)}</b>${act?'<span class="tag go">Aktiv</span>':''}</div><p class="hl">${esc(t.desc)}</p><p class="hl muted">${PLANTIME[key]} · bis ${n} Übungen pro Tag</p><p class="hl muted" style="font-size:13px">Sätze/Woche: ${weekSets(pl).map(([m,c])=>esc(m)+' '+c).join(' · ')}</p><button class="btn sm${act?'':' pri'}" data-act="useplan" data-p="${key}">${act?'Neu laden':'Diesen Plan nutzen'}</button></div>`}
 function lastBackupTxt(){let t=null;try{t=+localStorage.getItem('gymlog-lastbackup')}catch(e){}if(!t)return'Noch kein Backup gemacht.';const d=Math.floor((Date.now()-t)/864e5);return'Letztes Backup: '+(d<1?'heute':d===1?'gestern':'vor '+d+' Tagen')}
 function vPlan(){
   let h=`<h1 style="margin-top:8px" class="rise">Dein Plan</h1><p class="muted rise">Lege so viele Tage an, wie du willst. Übungen, Supersätze, Sätze und Pausen stellst du pro Tag ein.</p>`;
   h+=S.plan.days.map((d,i)=>`<div class="card rise"><div class="ex" style="grid-template-columns:54px minmax(0,1fr)">${badge(i,d.short||i+1)}<div><h3>${esc(d.name)}</h3><small class="muted">${d.blocks.flat().length} Übungen · ${d.blocks.flat().reduce((a,sl)=>a+sl.sets.length,0)} Arbeitssätze · ~${estMin(d)} Min.</small></div></div><div class="mini"><button class="btn sm pri" data-act="dedit" data-i="${i}">Bearbeiten</button><button class="btn sm" data-act="dup" data-i="${i}">Duplizieren</button><button class="btn sm" data-act="dmv" data-d="-1" data-i="${i}" aria-label="${esc(d.name)} nach oben"${i?'':' disabled'}>↑</button><button class="btn sm" data-act="dmv" data-d="1" data-i="${i}" aria-label="${esc(d.name)} nach unten"${i<S.plan.days.length-1?'':' disabled'}>↓</button><button class="btn sm ghost" data-act="ddel" data-i="${i}">Löschen</button></div></div>`).join('');
   h+=`<button class="btn pri wide rise" data-act="dadd">+ Neuen Trainingstag anlegen</button>`;
+  if(S.plan.days.length)h+=`<p class="muted rise" style="font-size:13.5px;margin:10px 2px 0">Dein Plan pro Woche: ${weekSets(S.plan).map(([m,c])=>esc(m)+' '+c+' Sätze').join(' · ')}</p>`;
+  h+=`<div class="card rise"><h2>Fertige Pläne</h2><p class="hl muted">Wähle einen Plan als Startpunkt. Er ersetzt deine aktuellen Tage – deine Trainings und den Verlauf behältst du. Danach kannst du alles anpassen.</p>${Object.keys(PLANS).map(planCard).join('')}</div>`;
   h+=`<div class="card rise"><h2>Einstellungen</h2><div style="margin-top:6px">${[['big','Große Schrift','Alles etwas größer und leichter lesbar'],['sound','Ton bei Pausenende',''],['vib','Vibration bei Pausenende','Auf dem iPhone nicht verfügbar']].map(([k,t,s])=>`<label class="sw"><span>${t}${s?`<br><small class="muted">${s}</small>`:''}</span><input type="checkbox" data-pref="${k}"${P[k]?' checked':''}></label>`).join('')}<div class="sw"><span>Start-Ansicht im Training</span><div class="seg" role="group" aria-label="Start-Ansicht" style="width:170px"><button data-act="mode" data-m="focus" class="${P.mode==='focus'?'on':''}" aria-pressed="${P.mode==='focus'}">Fokus</button><button data-act="mode" data-m="list" class="${P.mode==='list'?'on':''}" aria-pressed="${P.mode==='list'}">Liste</button></div></div></div></div>`;
   h+=`<div class="card rise"><h2>Kurz-Regeln</h2><p class="hl"><b>Vorschläge:</b> Die App füllt Gewicht und Wdh. vom letzten Mal vor. Hast du das obere Ende geschafft (oder „leicht“ angetippt), schlägt sie mehr Gewicht vor.</p><p class="hl"><b>Drop-Satz:</b> nach dem Satz ohne Pause ca. 25 % leichter weitermachen bis zum Versagen – die App rechnet das Gewicht aus. <b>Rest-Pause:</b> 15 s durchatmen, gleiches Gewicht, noch 3–6 Wdh. <b>Teilwdh.:</b> 3–5 halbe Wdh. in der Dehnung. Bei jedem Satz mit Technik erklärt dir das <b>?</b> den Ablauf.</p><p class="hl"><b>Pause 0 s</b> = direkt weiter, z. B. im Supersatz von a zu b.</p></div>`;
   if(S.mode!=='db')h+=`<div class="card rise"><h2>Daten & Backup</h2><p class="hl">Deine Daten liegen nur auf diesem Gerät. Mach ab und zu ein Backup, z. B. in iCloud, Google Drive oder per Mail an dich selbst.</p><p class="hl muted" id="lastbk">${esc(lastBackupTxt())}</p><div class="grid2"><button class="btn pri" data-act="export">Backup sichern</button><label class="btn" style="display:grid;place-items:center;cursor:pointer">Backup laden<input type="file" accept="application/json,.json" id="impfile" hidden></label></div></div>`;
-  return h+`<button class="btn ghost wide rise" data-act="reset">Standardplan wiederherstellen</button>`;
+  return h;
 }
 function gOptions(sel){return TYPES.map(t=>{const gs=S.geraete.filter(g=>g.typ===t);return gs.length?`<optgroup label="${t}">${gs.map(g=>`<option value="${esc(g.id)}"${g.id===sel?' selected':''}>${esc(g.name)}</option>`).join('')}</optgroup>`:''}).join('')}
 function setsSummary(sl){return sl.sets.map(x=>`${x.l} ${x.lo}–${x.hi}${x.tech?' + '+x.tech:''}${x.rest?' · '+mmss(x.rest):''}`).join('  |  ')}
@@ -699,6 +757,7 @@ main.addEventListener('click',async e=>{
     addSession(s);S.draft=null;queueDraft();stopT();location.hash='#training';render();scrollTo(0,0);toast('💪 Training gespeichert');announce('Training gespeichert')
   }
   else if(a==='sdel'){const s=S.sessions.find(x=>x.id===b.dataset.id);delSession(b.dataset.id);render();toast('Training gelöscht',()=>addSession(s))}
+  else if(a==='useplan'){const key=b.dataset.p,before=clone(S.plan),bg=clone(S.geraete);S.plan=PLANS[key].make();S.plan.tpl=key;ensureDevices(S.plan);saveConfig(true);render();toast('„'+PLANS[key].name+'“ ist jetzt dein Plan',()=>{S.plan=before;S.geraete=bg;saveConfig(true)})}
   else if(a==='reset'){const before=clone(S.plan);S.plan=DEF_P();saveConfig(true);render();toast('Standardplan geladen',()=>{S.plan=before;saveConfig(true)})}
   else if(a==='export')exportData();
   /* plan list */
