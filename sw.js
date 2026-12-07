@@ -1,5 +1,5 @@
 // Gym-Logbuch service worker: app works fully offline after the first visit.
-const CACHE = 'gymlog-v6';
+const CACHE = 'gymlog-v7';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
